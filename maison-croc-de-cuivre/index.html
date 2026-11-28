@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Croc-de-Cuivre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : tendre mais surtout drôle et taquin, comme eux deux
+   IDEA le château d'hiver de la Maison Croc-de-Cuivre, vu de dehors la nuit : chaque fenêtre de la façade est un jour
+   PICTURE château sous la neige avec la grande tour à bannière (blason au chien), puis la façade de pierre aux 24 fenêtres
+   COLOUR nuit bordeaux, pierre brun-rouge, cuivre, lumière de bougie, parchemin
+   TYPE Cinzel Decorative pour les titres, Cinzel pour les chiffres, EB Garamond pour les lettres
+   LAYOUT scène pleine largeur avec le titre dans le ciel ; façade 6 colonnes, 4 à 900px, 3 sur téléphone ; le quiz recouvre tout au premier passage */
+:root{color-scheme:dark;--night:#16070d;--night2:#3b0f1d;--bord:#5c1424;--stone:#3a1a1f;--stone2:#4a2228;--cu:#c8743a;--cu2:#eaa56c;--glow:#ffcf7a;--parch:#f4e7cc;--parch2:#e2c99a;--ink:#2a140c;--text:#f6ead6;--dim:#c4a592}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--night);color:var(--text);font:17px/1.55 "EB Garamond",Georgia,serif;overflow-x:clip}
+button{font:inherit}
+.scene{position:relative;height:clamp(340px,52vw,560px);background:linear-gradient(var(--night),var(--night2));overflow:hidden}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.title{position:absolute;left:max(5vw,16px);top:clamp(20px,4vw,52px);max-width:min(520px,58%);z-index:2}
+.title small{display:block;font:600 clamp(14px,1.4vw,17px) Cinzel,Georgia,serif;color:var(--cu2)}
+h1{font:900 clamp(30px,4.6vw,56px)/1.04 "Cinzel Decorative",Georgia,serif;margin:.15em 0 0;color:var(--parch);text-wrap:balance;text-shadow:0 3px 20px #000}
+.title p{margin:.5em 0 0;font-style:italic;font-size:clamp(16px,1.7vw,19px);text-shadow:0 1px 8px #000}
+.flake{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(600px)}}
+.facade{position:relative;padding:56px max(5vw,16px) clamp(36px,5vw,64px);background:repeating-linear-gradient(0deg,transparent 0 54px,#0000003a 54px 57px),linear-gradient(var(--stone2),var(--stone))}
+.facade::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(90deg,var(--stone2) 0 50%,transparent 50%) 0 0/72px 30px;transform:translateY(-29px)}
+.inner{max-width:1180px;margin:0 auto}
+.status{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:26px}
+.status h2{font:700 clamp(22px,2.6vw,30px)/1.1 Cinzel,Georgia,serif;margin:0;color:var(--parch)}
+.status span{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.win{position:relative;aspect-ratio:3/4.2;border:0;padding:0;cursor:pointer;border-radius:999px 999px 6px 6px/42% 42% 6px 6px;background:#120509;box-shadow:0 0 0 6px #6b3a2a,0 0 0 8px #24090f,0 10px 0 6px #0006;overflow:hidden;color:var(--ink);transition:transform .2s}
+.win::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent calc(50% - 2px),#2a0d12 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(0deg,transparent 54%,#2a0d12 54% calc(54% + 4px),transparent calc(54% + 4px));pointer-events:none;z-index:1}
+.win:hover:not(.locked),.win:focus-visible{transform:translateY(-4px)}
+.win:focus-visible{outline:3px solid var(--cu2);outline-offset:8px}
+.n{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);padding:.14em .32em;border-radius:12px;font:700 clamp(22px,3vw,36px)/1 Cinzel,Georgia,serif;z-index:2;white-space:nowrap}
+.lab{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);padding:1px 8px;border-radius:99px;text-align:center;font-size:14px;line-height:1.3;z-index:2;white-space:nowrap}
+.locked{cursor:not-allowed;background:linear-gradient(90deg,#3d1a12,#5a2a1a 50%,#3d1a12)}
+.locked .n{color:#e0a072;background:#2a0d12}.locked .lab{color:#e9c3a6;background:#2a0d12}
+.ready{background:radial-gradient(circle at 50% 55%,#fff1c4,var(--glow) 38%,#d9822f 75%,#7a3215);box-shadow:0 0 0 6px var(--cu),0 0 0 8px #24090f,0 0 34px 6px #ffb55a88,0 10px 0 6px #0006}
+.ready .n{color:#4a1a08;background:#fff3d6}.ready .lab{color:#4a1a08;background:#fff3d6;font-style:italic}
+.ready.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--cu2),0 0 0 8px #24090f,0 0 54px 14px #ffcf7aaa,0 10px 0 6px #0006}}
+.open{background:var(--parch) center/cover no-repeat}
+.open .n{top:auto;bottom:8px;transform:translateX(-50%);font-size:20px;color:var(--parch);background:#2a0d12cc;padding:3px 10px;border-radius:99px}
+.open .lab{display:none}
+.open.txt{background:linear-gradient(160deg,var(--parch),var(--parch2))}
+.open.txt .n{top:54%;bottom:auto;transform:translate(-50%,-50%);background:var(--parch);color:var(--bord);font-size:clamp(22px,3vw,36px)}
+.open.txt .lab{display:block;color:var(--bord);background:var(--parch);font-style:italic}
+.note{margin:30px 0 0;color:var(--dim);font-size:15px}
+.note a{color:var(--cu2)}
+footer{padding:26px max(5vw,16px);text-align:center;color:var(--dim);background:var(--night);font-style:italic}
+dialog{border:0;padding:0;background:transparent;width:min(560px,94vw);max-height:92svh;color:var(--ink)}
+dialog::backdrop{background:#0b0306d9;backdrop-filter:blur(4px)}
+.letter{background:linear-gradient(170deg,#f8eedb,var(--parch2));border-radius:6px;padding:clamp(24px,5vw,42px) clamp(20px,5vw,40px) 26px;box-shadow:0 24px 60px #000c;animation:unroll .55s ease-out}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.letter img{display:block;width:100%;max-height:46svh;object-fit:cover;border-radius:4px;border:6px solid #fff;box-shadow:0 6px 16px #0004;transform:rotate(-1.2deg);margin-bottom:18px}
+.kind{display:inline-block;font:700 14px Cinzel,Georgia,serif;color:#fff;background:var(--bord);padding:3px 12px;border-radius:99px}
+.date{font:600 14px Cinzel,Georgia,serif;color:var(--cu);margin-left:8px}
+.letter h3{font:700 clamp(24px,4vw,32px)/1.12 Cinzel,Georgia,serif;margin:.45em 0 .45em;text-wrap:balance;color:var(--bord)}
+.letter p{margin:0 0 .9em;font-size:19px}
+.valid{font-size:15px;font-style:italic;color:#6d4a36;border-top:1px dashed #a07a5a;padding-top:8px}
+.sig{font-style:italic;text-align:right;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 26px;border:0;border-radius:999px;background:var(--bord);color:#fbe9d4;font:700 15px Cinzel,Georgia,serif;cursor:pointer}
+.btn.cu{background:linear-gradient(var(--cu2),var(--cu));color:#2a0d08}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--cu2);outline-offset:3px}
+.letter .btn{display:flex;margin:20px auto 0}
+#quiz{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,var(--night2),var(--night) 70%);overflow-y:auto;display:none;padding:clamp(20px,5vw,56px) 16px}
+#quiz.on{display:block}
+.qbox{max-width:620px;margin:0 auto;text-align:center}
+.book{width:min(220px,50vw);height:auto;display:block;margin:0 auto 10px}
+.qbox h2{font:900 clamp(26px,4vw,40px)/1.08 "Cinzel Decorative",Georgia,serif;color:var(--parch);margin:.2em 0 .3em;text-wrap:balance}
+.qbox .lead{color:var(--dim);font-style:italic;margin:0 0 22px}
+.prog{font:600 14px Cinzel,Georgia,serif;color:var(--cu2)}
+.q{font-size:clamp(21px,2.6vw,25px);margin:.4em 0 18px;color:var(--parch)}
+.opts{display:grid;gap:12px}
+.opt{min-height:52px;padding:10px 18px;border:2px solid #7b3a2a;border-radius:10px;background:#2a0d14;color:var(--text);font-size:18px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--cu2);background:#3b1220}
+.think{font-size:clamp(20px,2.6vw,24px);font-style:italic;color:var(--parch);min-height:5em}
+.crest{width:min(230px,56vw);height:auto;display:block;margin:6px auto 4px;filter:drop-shadow(0 10px 24px #000a)}
+.house{font:900 clamp(28px,5vw,48px)/1.05 "Cinzel Decorative",Georgia,serif;color:var(--cu2);margin:.1em 0}
+.motto{font-style:italic;color:var(--parch);margin:.2em 0 1.2em}
+.again{background:none;border:0;color:var(--cu2);text-decoration:underline;cursor:pointer;min-height:44px;font-size:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.title{max-width:92%}.lab{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.flake,.ready.pulse,.letter{animation:none}.win{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="quiz" aria-live="polite"><div class="qbox" id="qbox"></div></section>
+
+<header class="scene">
+  <svg id="sky" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="title">
+    <small>Calendrier de l'avent d'Antoine</small>
+    <h1>Maison Croc-de-Cuivre</h1>
+    <p>Une fenêtre s'allume chaque soir de décembre. Les autres restent fermées, inutile de forcer, monsieur muscleur.</p>
+  </div>
+</header>
+
+<main class="facade">
+  <div class="inner">
+    <div class="status">
+      <h2 id="count">Fenêtres ouvertes</h2>
+      <span id="hint"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Tu veux revoir ta répartition ? <button class="again" id="redo" type="button">Repasser devant le Grimoire</button></p>
+  </div>
+</main>
+
+<footer>Château construit à la main par ta princesse, décembre 2026</footer>
+
+<dialog id="dlg" aria-labelledby="lt">
+  <div class="letter">
+    <img id="li" alt="">
+    <span class="kind" id="lk"></span><span class="date" id="ld"></span>
+    <h3 id="lt"></h3>
+    <p id="lm"></p>
+    <p class="valid" id="lv"></p>
+    <p class="sig">Ta princesse, Sandra</p>
+    <button class="btn" id="cl" type="button">Refermer la fenêtre</button>
+  </div>
+</dialog>
+
+<script>
+{
+const YEAR = 2026;
+const K = {mot:"Mot doux", bon:"Bon magique", defi:"Défi", photo:"Souvenir"};
+const days = [
+  {k:"photo", t:"Ouverture officielle du château", m:"Bienvenue dans ta Maison, Antoine. Pendant 24 jours, une fenêtre s'allume chaque soir. Règle n°1 : on n'ouvre pas en avance. Règle n°2 : je saurai si tu triches.", img:"j01"},
+  {k:"bon", t:"Bon pour un câlin de 10 minutes", m:"Dix minutes chrono, montre en main. Interdiction de lâcher avant la fin, même si ton téléphone vibre, même si tu as faim."},
+  {k:"mot", t:"Raison n°1", m:"Avec toi, je me sens unique. Pas « une parmi d'autres », vraiment unique. Je ne sais pas comment tu fais, mais continue."},
+  {k:"defi", t:"Défi du muscleur", m:"Ce soir : une pompe = un bisou. Je compte. Je ne triche pas. (Si, un peu.)"},
+  {k:"photo", t:"Preuve n°1 que nous sommes deux idiots", m:"Archive officielle de la Maison. Je l'aime énormément, cette photo. Et toi aussi, un peu.", img:"j05"},
+  {k:"bon", t:"Saint-Nicolas est passé", m:"Il a vérifié : tu as été sage (à peu près). Bon pour un chocolat chaud et des spéculoos, préparés par moi, servis sous le plaid."},
+  {k:"bon", t:"Bon pour un film de ton choix", m:"Tu choisis, je ne râle pas. Je ne regarde pas mon téléphone et je ne m'endors pas avant la fin. Enfin, j'essaie."},
+  {k:"photo", t:"Souvenir de Barcelone", m:"Toi, moi, la Sagrada Família et ses grues. Elle n'est toujours pas finie, nous on avance plus vite qu'elle.", img:"j08"},
+  {k:"mot", t:"Raison n°2", m:"Tu essaies toujours d'en faire plus et d'être une meilleure version de toi, pour moi. Je le vois, tout le temps. Et ça me touche énormément."},
+  {k:"defi", t:"Défi : fais-moi rire", m:"Tu as 30 secondes pour me faire rire. Tu as le droit d'invoquer Patricia. Tu as le droit de tout faire, en fait, tu es prêt à tout de toute façon."},
+  {k:"photo", t:"Alerte : anniversaire de ta princesse", m:"Aujourd'hui, c'est mon anniversaire. Ta mission, si tu l'acceptes (tu l'acceptes) : m'emmener au brunch du Chalet Robinson. Ce n'est pas un bon, c'est un décret royal.", img:"j11"},
+  {k:"bon", t:"Bon pour un massage d'après-salle", m:"Pour ces épaules de muscleur qui travaillent si dur. Vingt minutes, huile comprise, plaintes interdites."},
+  {k:"photo", t:"Les deux gardiens du château", m:"Bella et Udson ont examiné ton dossier. Verdict : relation validée à l'unanimité. Ils réclament une balade en paiement.", img:"j13"},
+  {k:"mot", t:"Raison n°3", m:"Tu ne me juges jamais. Je peux être moi, la version ridicule, la version fatiguée, la version qui a faim, et tu restes là."},
+  {k:"bon", t:"Bon pour une séance de salle à deux", m:"Je viens avec toi à la salle. Tu me montres tes exercices, je fais semblant de comprendre. Je ne promets pas de ne pas filmer tes grimaces."},
+  {k:"photo", t:"Un coucher de soleil, toi et moi", m:"Je veux encore plein de soirées comme celle-là. Prends note.", img:"j16"},
+  {k:"bon", t:"Bon pour une soirée où tu décides tout", m:"Resto, film, musique, programme : tu choisis absolument tout, et je dis oui à tout. Profites-en, ça n'arrivera pas souvent."},
+  {k:"mot", t:"Mot de passe du jour : la matraque", m:"Aucune explication ne sera fournie. Tu sais. Je sais. C'est tout ce qui compte."},
+  {k:"photo", t:"Mon moyen de transport préféré", m:"Service rapide, accueil chaleureux, aucun frais. Merci de rester disponible en 2027.", img:"j19"},
+  {k:"mot", t:"Raison n°4", m:"Tu crois toujours en nous, quoi qu'il arrive. Même quand c'est compliqué, tu es là, sûr de nous. C'est ma chose préférée chez toi."},
+  {k:"photo", t:"La nuit la plus longue de l'année", m:"Parfait pour rester collés comme dans ce métro. Ce soir, plaid, câlins, et rien d'autre.", img:"j21"},
+  {k:"bon", t:"Bon pour un petit-déj au lit", m:"Le matin de ton choix. Commande à passer la veille, auprès de la cuisinière la plus jolie du royaume."},
+  {k:"photo", t:"Portrait officiel de la Maison", m:"Toi qui regardes l'objectif comme s'il te devait de l'argent. Moi, en parfaite princesse. Demain, c'est la dernière fenêtre.", img:"j23"},
+  {k:"photo", t:"Joyeux Noël, mon amour", m:"Avec toi, je me sens comme une princesse, et pas seulement dans ce château. Merci d'être adorable, drôle, attentionné, et toujours là pour moi. Je t'aime. Ton vrai cadeau t'attend sous le sapin.", img:"j24"}
+];
+const order = [7,14,1,20,11,3,18,9,23,5,16,12,2,21,8,24,15,4,19,10,13,6,22,17];
+
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch(e) { return null; } };
+const opened = store('cdc-open') || {};
+const preview = () => location.hash === '#apercu';
+const unlocked = d => preview() || new Date() >= new Date(YEAR, 11, d);
+const isToday = d => { const n = new Date(); return n.getFullYear() === YEAR && n.getMonth() === 11 && n.getDate() === d; };
+
+const grid = document.getElementById('grid');
+const dlg = document.getElementById('dlg');
+
+function render() {
+  grid.innerHTML = order.map(d => {
+    const x = days[d-1], u = unlocked(d), o = u && opened[d];
+    let cls = 'win ', lab = '', style = '';
+    if (!u) { cls += 'locked'; lab = `Le ${d} déc.`; }
+    else if (!o) { cls += 'ready' + (isToday(d) ? ' pulse' : ''); lab = isToday(d) ? 'Ce soir !' : 'Ouvre-moi'; }
+    else if (x.img) { cls += 'open'; style = ` style="background-image:url(photos/${x.img}.jpg)"`; }
+    else { cls += 'open txt'; lab = K[x.k]; }
+    const aria = !u ? `Fenêtre ${d}, s'allume le ${d} décembre` : `Fenêtre ${d}${o ? ', déjà ouverte' : ''}`;
+    return `<button type="button" class="${cls}" data-d="${d}" aria-label="${aria}"${style}><span class="n">${d}</span><span class="lab">${lab}</span></button>`;
+  }).join('');
+  const n = Object.keys(opened).filter(k => unlocked(+k)).length;
+  document.getElementById('count').textContent = `${n} fenêtre${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} sur 24`;
+  const t = new Date(); let h;
+  if (preview()) h = 'Mode aperçu : toutes les fenêtres sont allumées.';
+  else if (t < new Date(YEAR, 11, 1)) { const j = Math.ceil((new Date(YEAR, 11, 1) - t) / 864e5); h = `La première fenêtre s'allume dans ${j} jour${j > 1 ? 's' : ''}.`; }
+  else if (t >= new Date(YEAR, 11, 25)) h = 'Tout le château est allumé. Joyeux Noël !';
+  else h = `Ce soir, c'est la fenêtre ${t.getDate()}.`;
+  document.getElementById('hint').textContent = h;
+}
+
+let shake = null;
+grid.addEventListener('click', e => {
+  const b = e.target.closest('.win'); if (!b) return;
+  const d = +b.dataset.d, x = days[d-1];
+  if (!unlocked(d)) {
+    if (shake) shake.cancel();
+    shake = b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:320});
+    return;
+  }
+  opened[d] = true; store('cdc-open', opened);
+  const img = document.getElementById('li');
+  if (x.img) { img.src = `photos/${x.img}.jpg`; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  document.getElementById('lk').textContent = K[x.k];
+  document.getElementById('ld').textContent = `${d} décembre`;
+  document.getElementById('lt').textContent = x.t;
+  document.getElementById('lm').textContent = x.m;
+  const v = document.getElementById('lv');
+  v.hidden = x.k !== 'bon';
+  v.textContent = 'Valable jusqu\'au 31 décembre 2027. Non remboursable, non échangeable, à réclamer avec un bisou.';
+  dlg.showModal();
+  render();
+});
+document.getElementById('cl').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+window.addEventListener('hashchange', render);
+
+// Blason
+const crest = (w) => `<svg class="crest" viewBox="0 0 200 240" width="${w}" role="img" aria-label="Blason de la Maison Croc-de-Cuivre : un chien de cuivre sur fond bordeaux">
+<defs><linearGradient id="cu" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f3b57c"/><stop offset=".5" stop-color="#c8743a"/><stop offset="1" stop-color="#7d3d17"/></linearGradient><linearGradient id="bd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a1c30"/><stop offset="1" stop-color="#3e0b17"/></linearGradient></defs>
+<path d="M100 8 L188 34 V110 C188 170 146 210 100 232 C54 210 12 170 12 110 V34 Z" fill="url(#cu)"/>
+<path d="M100 22 L176 44 V110 C176 162 140 196 100 216 C60 196 24 162 24 110 V44 Z" fill="url(#bd)"/>
+<path d="M100 22 V216 C60 196 24 162 24 110 V44 Z" fill="#000" opacity=".12"/>
+<g fill="url(#cu)">
+<path d="M70 92 C70 66 88 54 108 56 C126 58 138 70 140 86 L156 96 C162 100 160 110 152 112 L138 114 C134 126 124 134 112 136 L116 166 L84 166 L88 128 C76 120 70 108 70 92 Z"/>
+<path d="M78 70 C64 72 56 90 60 116 C62 126 72 128 76 120 C80 108 82 90 90 74 Z" fill="#a75828"/>
+</g>
+<circle cx="116" cy="84" r="5" fill="#2a0a10"/><circle cx="154" cy="102" r="5" fill="#2a0a10"/>
+<path d="M118 120 C126 124 136 122 142 116" stroke="#2a0a10" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M60 178 H140" stroke="#eaa56c" stroke-width="3"/><circle cx="100" cy="194" r="7" fill="#eaa56c"/><circle cx="76" cy="194" r="4" fill="#eaa56c"/><circle cx="124" cy="194" r="4" fill="#eaa56c"/>
+</svg>`;
+
+// Quiz truqué
+const quiz = [
+  ["Quel est ton sortilège préféré ?", ["Faire rire Sandra, coûte que coûte","Soulever 120 kg sans transpirer","Disparaître pile au moment de la vaisselle"]],
+  ["Qui est Patricia ?", ["Une légende","Je ne suis pas autorisé à en parler","Tu sais très bien qui est Patricia"]],
+  ["Quel animal t'accompagnerait au château ?", ["Un golden retriever","Un golden retriever","Un golden retriever, évidemment"]],
+  ["Ta plus grande qualité ?", ["Attentionné","Drôle","Les biceps, soyons honnêtes"]],
+  ["Sandra a faim. Que fais-tu ?", ["Je la nourris immédiatement","Je cours chercher à manger","Je fuis, c'est plus prudent"]]
+];
+const think = ["Hmm... intéressant...","Ces biceps... cet humour... cette loyauté de golden retriever...","Le Grimoire hésite... il consulte Patricia...","C'est évident. Tellement évident."];
+const qz = document.getElementById('quiz'), qb = document.getElementById('qbox');
+const book = `<svg class="book" viewBox="0 0 220 150" aria-hidden="true"><ellipse cx="110" cy="140" rx="90" ry="8" fill="#000" opacity=".4"/><path d="M14 30 Q60 14 108 30 V132 Q60 118 14 132Z" fill="#f4e7cc"/><path d="M206 30 Q160 14 112 30 V132 Q160 118 206 132Z" fill="#e2c99a"/><path d="M8 36 Q60 20 110 36 Q160 20 212 36 V138 Q160 124 110 140 Q60 124 8 138Z" fill="none" stroke="#5c1424" stroke-width="6"/><g stroke="#a07a5a" stroke-width="2"><path d="M30 50 H92M30 64 H86M30 78 H92M30 92 H80M128 50 H190M134 64 H190M128 78 H184"/></g><circle cx="160" cy="100" r="12" fill="#9d1b24"/></svg>`;
+let qi = 0;
+function showQ() {
+  if (qi >= quiz.length) return verdict(0);
+  const [q, o] = quiz[qi];
+  qb.innerHTML = `${book}<p class="prog">Question ${qi+1} sur ${quiz.length}</p><p class="q">${q}</p><div class="opts">${o.map(t => `<button type="button" class="opt">${t}</button>`).join('')}</div>`;
+  qb.querySelector('.opt').focus();
+}
+function verdict(i) {
+  if (i < think.length) {
+    qb.innerHTML = `${book}<p class="think">${think[i]}</p>`;
+    return setTimeout(() => verdict(i+1), 1500);
+  }
+  qb.innerHTML = `${crest(230)}<p class="prog">Le Grimoire a parlé</p><p class="house">Maison Croc-de-Cuivre</p><p class="motto">« Semper fidelis, semper ad salam »<br>Toujours fidèle, toujours à la salle.</p><button class="btn cu" id="enter" type="button">Entrer dans le château</button>`;
+  document.getElementById('enter').focus();
+}
+qb.addEventListener('click', e => {
+  if (e.target.closest('.opt')) { qi++; showQ(); }
+  if (e.target.id === 'enter') { store('cdc-sorted', true); qz.classList.remove('on'); document.body.style.overflow = ''; window.scrollTo(0, 0); }
+});
+function startQuiz() {
+  qi = 0; qz.classList.add('on'); document.body.style.overflow = 'hidden';
+  qb.innerHTML = `${book}<h2>Le Grimoire des Maisons</h2><p class="lead">Avant d'entrer, Antoine, le Grimoire doit décider dans quelle maison tu vas passer ce mois de décembre. Réponds honnêtement. Ou pas, ça ne changera rien.</p><button class="btn cu" id="go" type="button">Ouvrir le Grimoire</button>`;
+  document.getElementById('go').addEventListener('click', showQ);
+}
+document.getElementById('redo').addEventListener('click', startQuiz);
+if (!store('cdc-sorted')) startQuiz();
+
+// Château sous la neige
+const sky = document.getElementById('sky');
+let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+let stars = '', flakes = '';
+for (let i = 0; i < 80; i++) stars += `<circle cx="${(r()*1200)|0}" cy="${(r()*320)|0}" r="${(r()*1.3+.4).toFixed(1)}" fill="#fbe9c8" opacity="${(r()*.6+.3).toFixed(2)}"/>`;
+for (let i = 0; i < 46; i++) flakes += `<circle class="flake" cx="${(r()*1200)|0}" cy="${(r()*-60)|0}" r="${(r()*2.2+1).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.4).toFixed(2)}" style="animation-duration:${(r()*8+7).toFixed(1)}s;animation-delay:-${(r()*14).toFixed(1)}s"/>`;
+const T = (x, w, h, roof, snow) => { const y = 560 - h; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#st)"/><rect x="${x}" y="${y}" width="${w*.22}" height="${h}" fill="#000" opacity=".25"/><polygon points="${x-8},${y} ${x+w/2},${y-roof} ${x+w+8},${y}" fill="#2a0b14"/><polygon points="${x+w/2},${y-roof} ${x+w+8},${y} ${x+w/2},${y}" fill="#14050a"/>${snow ? `<path d="M${x-8} ${y} L${x+w/2} ${y-roof} L${x+w/2+6} ${y-roof+14} L${x+w*.3} ${y-roof*.35} Z" fill="#f4ecf0" opacity=".85"/>` : ''}`; };
+const W = (x, y) => `<path d="M${x} ${y+26}v-16a7 7 0 0 1 14 0v16z" fill="#ffc86a"/><path d="M${x-4} ${y+30}v-20a11 11 0 0 1 22 0v20z" fill="#ffcf7a" opacity=".25"/>`;
+let wins = '';
+[[620,330],[650,330],[620,390],[650,390],[790,250],[790,320],[935,360],[965,360],[1090,300],[1110,370],[720,440],[860,450],[1010,450],[700,380]].forEach(([x,y]) => wins += W(x,y));
+sky.innerHTML = `<defs><linearGradient id="st" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a2430"/><stop offset="1" stop-color="#26090f"/></linearGradient><radialGradient id="mn"><stop offset=".55" stop-color="#fbeccc"/><stop offset="1" stop-color="#fbeccc" stop-opacity="0"/></radialGradient><linearGradient id="bn" x1="0" x2="1"><stop offset="0" stop-color="#7a1c30"/><stop offset="1" stop-color="#4a0f1d"/></linearGradient></defs>
+${stars}<circle cx="1080" cy="100" r="90" fill="url(#mn)" opacity=".3"/><circle cx="1080" cy="100" r="46" fill="#f8e7c2"/>
+<path d="M0 560V470q240-60 480-20t340-30t380 20v120z" fill="#1d070d"/>
+${T(590,90,250,95,1)}${T(1060,80,290,100,1)}${T(900,90,220,80,1)}${T(760,70,360,130,1)}
+<rect x="570" y="420" width="640" height="140" fill="url(#st)"/><path d="M570 420h640" stroke="#26090f" stroke-width="10" stroke-dasharray="22 14"/><path d="M570 416h640" stroke="#f4ecf0" stroke-width="4" opacity=".7" stroke-dasharray="22 14"/>
+<line x1="795" y1="200" x2="795" y2="66" stroke="#c8743a" stroke-width="3"/><path d="M797 70 h70 l-12 24 l12 24 h-70z" fill="url(#bn)"/><path d="M797 70 h70 l-12 24 l12 24 h-70z" fill="none" stroke="#eaa56c" stroke-width="2"/>
+<g transform="translate(808 76) scale(.21)"><path d="M70 92 C70 66 88 54 108 56 C126 58 138 70 140 86 L156 96 C162 100 160 110 152 112 L138 114 C134 126 124 134 112 136 L116 166 L84 166 L88 128 C76 120 70 108 70 92 Z" fill="#eaa56c"/></g>
+<path d="M850 560 v-60 a26 26 0 0 1 52 0 v60z" fill="#ffb55a"/><path d="M850 560 v-60 a26 26 0 0 1 52 0 v60z" fill="none" stroke="#c8743a" stroke-width="5"/>
+${wins}
+<path d="M0 560 V520 q300-26 600-6 t600-8 V560z" fill="#efe6ec"/>
+${flakes}`;
+
+render();
+}
+</script>
+</body>
+</html>
